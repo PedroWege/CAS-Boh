@@ -19,7 +19,7 @@ Changes in 1.0:
 - Cleaned some text so it works in a cleaner way.
 
 To do:
-+ Add audio and possibly worble it via FFMPEG.
++ Add audio and possibly worble it via FFMPEG. (Implemented in 2.0)
 + Check viability of GPU processing via OpenCL
 
 Original Description:
