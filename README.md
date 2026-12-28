@@ -13,7 +13,7 @@ CAS_boh 2.0 released! The Sound Update 🎧
     Overall better error treatment with messages and more info.
 
 OLD STUFF:
-    Changes in 1.0:
+Changes in 1.0:
 - Added progress bar via tqdm
 - Changed working threads from 32 to as many CPU threads as the user's PC has.
 - Cleaned some text so it works in a cleaner way.
