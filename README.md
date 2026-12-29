@@ -1,24 +1,24 @@
-A fork of X8J's Content-Aware-Scale python script i've made for me and whoever needs it.
+# A fork of X8J's Content-Aware-Scale python script i've made for me and whoever needs it.
 https://github.com/X8J/Content-Aware-Scale
 --------------------------------------------------------------------------------------------------
-- BUT WHAT DOES CAS_BOH DO?
-    It applies the Content Aware Scale effect via Seam Carving Algorythm to a video in a relatively time efficient manner, and mostly for meme purposes.
+# BUT WHAT DOES CAS_BOH DO?
+    - It applies the Content Aware Scale effect via Seam Carving Algorythm to a video in a relatively time efficient manner, and mostly for meme purposes.
 --------------------------------------------------------------------------------------------------
-Installation and use:
+# Installation and use:
 
 - Windows
 Install Python (Tested on Python 3.15.3) allow python to be added to PATH
 - Install the required libraries:
     Clone this repo or download cas_boh.py and requirements.txt. Open CMD, go to the folder you put those and run:
     To install the required libraries:
-
+.
     pip install -r requirements.txt
     
-- Run the program
-    Exemple uses:
-    
+- Run the program. Exemple uses:
+.
     python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --audio-vib
-    This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
+
+- This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
 
 - Linux
     python is usually installed by default since many packages use it, i would ask of you to search how to install python on your distro, if not.
@@ -29,27 +29,27 @@ Install Python (Tested on Python 3.15.3) allow python to be added to PATH
 python -m venv {path to the virtual environment}
 
 - In my case, i did the following:
-
+.
     python -m venv /home/{USER}/venv/
 
 - This is going to install a python copy with its assets inside the venv folder. To run python from venv, python and pip is inside venv/bin/
 - Finally installing the required libraries:
     Clone this repo or download cas_boh.py and requirements.txt. Open the reminal, go to the folder where you downloaded those and run:
-
+.
     /venv/bin/pip install -r requirements.txt
 
 - Run the program:
     Exemple uses:
-    
+.
     /venv/bin/python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --audio-vib
     
 - This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
 --------------------------------------------------------------------------------------------------
 - The example Output 2.1.mp4 used the following command:
-
+.
     /home/{user}/venv/bin/python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --video-vib-x --video-vib-x-fr=3 --video-vib-y --video-vib-y-st=50 --audio-vib --audio-vib-fr=4
 --------------------------------------------------------------------------------------------------
-HELP
+# HELP
 
     positional arguments:
         input_video           Caminho do vídeo de entrada
@@ -80,7 +80,7 @@ HELP
         --audio-vib-depth AUDIO_VIB_DEPTH
                                 Profundidade do vibrato no áudio, de 0 a 1 (padrão: 1)
 --------------------------------------------------------------------------------------------------
-CHANGELOG:
+# CHANGELOG:
 cas_boh 2.1:
 - introduces vertical vibrato, as before it was only for the horizontal axis, X.
 
@@ -105,8 +105,8 @@ To do:
 + Add audio and possibly worble it via FFMPEG. (Implemented in 2.0)
 + Check viability of GPU processing via OpenCL
 
-Original Description:
 --------------------------------------------------------------------------------------------------
+# Original Description:
 # Content Aware Scale
 A alternative to using a photoshop script to do content aware scale using python seam carving.
 
@@ -126,7 +126,4 @@ To add
 # Usage 
 
 python content_aware_scale.py input_video.mp4 output_scaled_video.mp4 --scale_x 0.5 --scale_y 0.5
-
-
-
 --------------------------------------------------------------------------------------------------
