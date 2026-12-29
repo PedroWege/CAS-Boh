@@ -1,6 +1,9 @@
 A fork of X8J's Content-Aware-Scale python script i've made for me and whoever needs it.
 https://github.com/X8J/Content-Aware-Scale
 --------------------------------------------------------------------------------------------------
+- BUT WHAT DOES CAS_BOH DO?
+    It applies the Content Aware Scale effect via Seam Carving Algorythm to a video in a relatively time efficient manner, and mostly for meme purposes.
+--------------------------------------------------------------------------------------------------
     Installation and use:
 
 - Windows
@@ -30,13 +33,48 @@ This is going to install a python copy with its assets inside the venv folder. T
 /venv/bin/python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --audio-vib
     This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
 --------------------------------------------------------------------------------------------------
-    CHANGELOG:
+The example Output 2.1.mp4 used the following command:
+/home/{user}/venv/bin/python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --video-vib-x --video-vib-x-fr=3 --video-vib-y --video-vib-y-st=50 --audio-vib --audio-vib-fr=4
+--------------------------------------------------------------------------------------------------
+    HELP
 
-CAS_boh 2.0 released! The Sound Update 🎧
+positional arguments:
+  input_video           Caminho do vídeo de entrada
+  output_video          Caminho do vídeo de saída (MP4)
+
+options:
+  -h, --help            show this help message and exit
+  --sx SX               Fator de escala horizontal (padrão: 1.0)
+  --sy SY               Fator de escala vertical (padrão: 1.0)
+  --workers WORKERS     Número de processos (padrão: núcleos disponíveis - 1)
+  --batch BATCH         Frames por lote (padrão: 2 x workers)
+  --no-audio            Não copiar o áudio do vídeo original
+  --audio-codec {aac,copy}
+                        AAC para compatibilidade ou copy para evitar recodificar o áudio
+  --video-vib-x         Ativa o vibrato visual no eixo X (horizontal)
+  --video-vib-x-st VIDEO_VIB_X_ST
+                        Intensidade do vibrato visual X em porcentagem (padrão: 20%)
+  --video-vib-x-fr VIDEO_VIB_X_FR
+                        Frequência do vibrato visual X em Hz (padrão: 0.5)
+  --video-vib-y         Ativa o vibrato visual no eixo Y (vertical)
+  --video-vib-y-st VIDEO_VIB_Y_ST
+                        Intensidade do vibrato visual Y em porcentagem (padrão: 20%)
+  --video-vib-y-fr VIDEO_VIB_Y_FR
+                        Frequência do vibrato visual Y em Hz (padrão: 0.5)
+  --audio-vib           Ativa o vibrato no áudio original
+  --audio-vib-fr AUDIO_VIB_FR
+                        Frequência do vibrato no áudio em Hz (padrão: 3)
+  --audio-vib-depth AUDIO_VIB_DEPTH
+                        Profundidade do vibrato no áudio, de 0 a 1 (padrão: 1)
+--------------------------------------------------------------------------------------------------
+    CHANGELOG:
+cas_boh 2.1 introduces vertical vibrato, as before it was only for the horizontal axis, X.
+
+cas_boh 2.0 released! The Sound Update 🎧
 - Sound is now included on the output file as a default via AAC codec on FFMPEG, passthrough is optional but it disables the next big inclusion. --no-audio for no sound, but, why though? --audio-codec (aac,copy) defaults to aac
-- Vibrato effect added as an option not only to sound but to video too, although only the horizontal axis (no plans for vertical as of the moment, although it woudnt be very hard, probably. --audio-vib and --video-vib respectivelly to add these effects. (audio vibrato disabled with --audio-codec=copy)
+- Vibrato effect added as an option not only to sound but to video too. --audio-vib, --video-vib-x and --video-vib-y respectivelly to add these effects. (audio vibrato disabled when --audio-codec=copy)
 - Lots of optimizations that to be fair dont make a lot of difference to time, but it does save memory and now i can say it's working optimally, as best as CPU encoding can do, at least.
-    - Tasks are now working asyncronously, so as soon as a batch of frames is done by the thread, it picks up another batch without waiting for the other batches to finish.
+    - Tasks are now working asyncronously, so as soon as a batch of frames is done by the thread, it picks up another batch without waiting for the other threads to finish. Before each thread got a single frame and they only started another one after all others finished, also it took much more memory due to unneded redundancies where it loaded the same frame more than once and other stuff, honestly it doesnt make much difference timewise since the system scheduler already do an amazing job allocating power to working threads, but it was inefficient and again, took unneeded memory.
     - The first frame was being processes twice needlessly, not it's worked on only once for both needs, picking up the output resolution, then moving this frame to the beginning.
     - As a default it uses as many cpu threads you have minus one, so it saturates your cpu but still have wiggle room to use your pc without too much slowdown. You can pick that with --workers(threads to use) --batch(amount                of frames per thread) -- This doesnt save a lot of time but it does save a lot of memory due to the reduced batch size, so use it with care.
     - Frame sync. Before, i was getting only an INT from the frame rate of the video, we're getting the exact framerate, ex: 29 can now be 29,97 if needed. Specially important now that we have sound. Before it would desync     

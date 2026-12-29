@@ -15,21 +15,27 @@ from tqdm import tqdm
 
 def process_frame(args):
     """Apply seam carving to one BGR frame. Kept at module scope for multiprocessing."""
-    (frame, scale_x, scale_y, frame_index, fps, video_vibrato,
-     video_vibrato_strength, video_vibrato_frequency, output_width, output_height) = args
+    (frame, scale_x, scale_y, frame_index, fps,
+     video_vibrato_x, video_vibrato_x_strength, video_vibrato_x_frequency,
+     video_vibrato_y, video_vibrato_y_strength, video_vibrato_y_frequency,
+     output_width, output_height) = args
     if frame is None or frame.size == 0:
         return None
 
-    # Vibrato periodically varies the intermediate seam-carved width.
-    # The result is then brought back to the fixed output dimensions.
+    # Each axis independently modulates the intermediate seam-carved dimensions.
     frame_scale_x = scale_x
-    if video_vibrato:
-        phase = 2.0 * math.pi * video_vibrato_frequency * frame_index / fps
-        frame_scale_x *= 1.0 + video_vibrato_strength * math.sin(phase)
+    if video_vibrato_x:
+        phase_x = 2.0 * math.pi * video_vibrato_x_frequency * frame_index / fps
+        frame_scale_x *= 1.0 + video_vibrato_x_strength * math.sin(phase_x)
+
+    frame_scale_y = scale_y
+    if video_vibrato_y:
+        phase_y = 2.0 * math.pi * video_vibrato_y_frequency * frame_index / fps
+        frame_scale_y *= 1.0 + video_vibrato_y_strength * math.sin(phase_y)
 
     frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     carved_width = max(1, round(frame.shape[1] * frame_scale_x))
-    carved_height = max(1, round(frame.shape[0] * scale_y))
+    carved_height = max(1, round(frame.shape[0] * frame_scale_y))
     carved = resize(frame_rgb, (carved_width, carved_height))
 
     if carved is None or carved.size == 0:
@@ -75,19 +81,27 @@ def mux_audio(video_path, input_path, output_path, audio_codec="aac",
 
 def process_video(input_path, output_path, scale_x=1.0, scale_y=1.0,
                   workers=None, batch_size=None, keep_audio=True,
-                  audio_codec="aac", video_vibrato=False,
-                  video_vibrato_strength=3, video_vibrato_frequency=0.5,
+                  audio_codec="aac",
+                  video_vibrato_x=False, video_vibrato_x_strength=3,
+                  video_vibrato_x_frequency=0.5,
+                  video_vibrato_y=False, video_vibrato_y_strength=3,
+                  video_vibrato_y_frequency=0.5,
                   audio_vibrato=False, audio_vibrato_frequency=5.0,
                   audio_vibrato_depth=0.2):
-    video_vibrato_strength = video_vibrato_strength / 100
+    video_vibrato_x_strength /= 100
+    video_vibrato_y_strength /= 100
     if not os.path.isfile(input_path):
         raise FileNotFoundError(f"Vídeo de entrada não encontrado: {input_path}")
     if scale_x <= 0 or scale_y <= 0:
         raise ValueError("scale_x e scale_y precisam ser maiores que zero.")
-    if not 0 <= video_vibrato_strength < 1:
-        raise ValueError("video_vibrato_strength precisa estar entre 0 (inclusive) e 1 (exclusive).")
-    if video_vibrato_frequency <= 0:
-        raise ValueError("video_vibrato_frequency precisa ser maior que zero.")
+    if not 0 <= video_vibrato_x_strength < 1:
+        raise ValueError("video_vibrato_x_strength precisa estar entre 0% (inclusive) e 100% (exclusive).")
+    if not 0 <= video_vibrato_y_strength < 1:
+        raise ValueError("video_vibrato_y_strength precisa estar entre 0% (inclusive) e 100% (exclusive).")
+    if video_vibrato_x and video_vibrato_x_frequency <= 0:
+        raise ValueError("video_vibrato_x_frequency precisa ser maior que zero.")
+    if video_vibrato_y and video_vibrato_y_frequency <= 0:
+        raise ValueError("video_vibrato_y_frequency precisa ser maior que zero.")
     if audio_vibrato:
         if not keep_audio:
             raise ValueError("Não é possível aplicar vibrato: o áudio foi desativado com --no-audio.")
@@ -118,8 +132,10 @@ def process_video(input_path, output_path, scale_x=1.0, scale_y=1.0,
     new_height = max(1, round(height * scale_y))
     print(f"Resolução original: {width}x{height} | Frames: {total_frames} | FPS: {fps:.3f}")
     print(f"Resolução de saída: {new_width}x{new_height}")
-    if video_vibrato:
-        print(f"Vibrato de vídeo: ativado | intensidade: {video_vibrato_strength * 100:.1f}% | frequência: {video_vibrato_frequency:.2f} Hz")
+    if video_vibrato_x:
+        print(f"Vibrato de vídeo X: ativado | intensidade: {video_vibrato_x_strength * 100:.1f}% | frequência: {video_vibrato_x_frequency:.2f} Hz")
+    if video_vibrato_y:
+        print(f"Vibrato de vídeo Y: ativado | intensidade: {video_vibrato_y_strength * 100:.1f}% | frequência: {video_vibrato_y_frequency:.2f} Hz")
     if audio_vibrato:
         print(f"Vibrato de áudio: ativado | profundidade: {audio_vibrato_depth:.2f} | frequência: {audio_vibrato_frequency:.2f} Hz")
 
@@ -160,9 +176,12 @@ def process_video(input_path, output_path, scale_x=1.0, scale_y=1.0,
 
     try:
         # Process the first frame exactly once, then continue from the second frame.
-        frame_args = (scale_x, scale_y, 0, fps, video_vibrato,
-                      video_vibrato_strength, video_vibrato_frequency,
-                      new_width, new_height)
+        frame_args = (
+            scale_x, scale_y, 0, fps,
+            video_vibrato_x, video_vibrato_x_strength, video_vibrato_x_frequency,
+            video_vibrato_y, video_vibrato_y_strength, video_vibrato_y_frequency,
+            new_width, new_height,
+        )
         first_result = process_frame((first_frame,) + frame_args)
         if first_result is None:
             raise RuntimeError("O seam carving falhou no primeiro frame.")
@@ -177,9 +196,12 @@ def process_video(input_path, output_path, scale_x=1.0, scale_y=1.0,
                     ok, frame = cap.read()
                     if not ok:
                         break
-                    batch.append((frame, scale_x, scale_y, frame_index, fps,
-                                  video_vibrato, video_vibrato_strength,
-                                  video_vibrato_frequency, new_width, new_height))
+                    batch.append((
+                        frame, scale_x, scale_y, frame_index, fps,
+                        video_vibrato_x, video_vibrato_x_strength, video_vibrato_x_frequency,
+                        video_vibrato_y, video_vibrato_y_strength, video_vibrato_y_frequency,
+                        new_width, new_height,
+                    ))
                     frame_index += 1
                 if not batch:
                     break
@@ -236,12 +258,18 @@ def main():
                         help="Não copiar o áudio do vídeo original")
     parser.add_argument("--audio-codec", choices=["aac", "copy"], default="aac",
                         help="AAC para compatibilidade ou copy para evitar recodificar o áudio")
-    parser.add_argument("--video-vib", action="store_true",
-                        help="Ativa uma oscilação horizontal periódica no vídeo")
-    parser.add_argument("--video-vib-st", type=float, default=20,
-                        help="Intensidade do vibrato visual em porcentagem (padrão: 20 = 20%%)")
-    parser.add_argument("--video-vib-fr", type=float, default=0.5,
-                        help="Frequência do vibrato visual em Hz (padrão: 0.5)")
+    parser.add_argument("--video-vib-x", action="store_true",
+                        help="Ativa o vibrato visual no eixo X (horizontal)")
+    parser.add_argument("--video-vib-x-st", type=float, default=20,
+                        help="Intensidade do vibrato visual X em porcentagem (padrão: 20%%)")
+    parser.add_argument("--video-vib-x-fr", type=float, default=0.5,
+                        help="Frequência do vibrato visual X em Hz (padrão: 0.5)")
+    parser.add_argument("--video-vib-y", action="store_true",
+                        help="Ativa o vibrato visual no eixo Y (vertical)")
+    parser.add_argument("--video-vib-y-st", type=float, default=20,
+                        help="Intensidade do vibrato visual Y em porcentagem (padrão: 20%%)")
+    parser.add_argument("--video-vib-y-fr", type=float, default=0.5,
+                        help="Frequência do vibrato visual Y em Hz (padrão: 0.5)")
 
     parser.add_argument("--audio-vib", action="store_true",
                         help="Ativa o vibrato no áudio original")
@@ -260,9 +288,12 @@ def main():
         batch_size=args.batch,
         keep_audio=not args.no_audio,
         audio_codec=args.audio_codec,
-        video_vibrato=args.video_vib,
-        video_vibrato_strength=args.video_vib_st,
-        video_vibrato_frequency=args.video_vib_fr,
+        video_vibrato_x=args.video_vib_x,
+        video_vibrato_x_strength=args.video_vib_x_st,
+        video_vibrato_x_frequency=args.video_vib_x_fr,
+        video_vibrato_y=args.video_vib_y,
+        video_vibrato_y_strength=args.video_vib_y_st,
+        video_vibrato_y_frequency=args.video_vib_y_fr,
         audio_vibrato=args.audio_vib,
         audio_vibrato_frequency=args.audio_vib_fr,
         audio_vibrato_depth=args.audio_vib_depth,
