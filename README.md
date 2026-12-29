@@ -1,5 +1,36 @@
 A fork of X8J's Content-Aware-Scale python script i've made for me and whoever needs it.
 https://github.com/X8J/Content-Aware-Scale
+--------------------------------------------------------------------------------------------------
+    Installation and use:
+
+- Windows
+Install Python (Tested on Python 3.15.3) allow python to be added to PATH
+- Install the required libraries:
+    Clone this repo or download cas_boh.py and requirements.txt. Open CMD, go to the folder you put those and run:
+    To install the required libraries:
+pip install -r requirements.txt
+    Run the program
+    Exemple uses:
+python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --audio-vib
+    This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
+
+- Linux
+    python is usually installed by default since many packages use it, i would ask of you to search how to install python on your distro, if not.
+- Install the required libraries.
+    You will probably need to install a python virtual environment so these libraries dont cause problems to existing packages you have, but it's quite an easy process.
+    Run the following:
+python -m venv {path to the virtual environment}
+    In my case, i did the following: python -m venv /home/{USER}/venv/
+This is going to install a python copy with its assets inside the venv folder. To run python from venv, python and pip is inside venv/bin/
+- Finally installing the required libraries:
+    Clone this repo or download cas_boh.py and requirements.txt. Open the reminal, go to the folder where you downloaded those and run:
+/venv/bin/pip install -r requirements.txt
+    Run the program:
+    Exemple uses:
+/venv/bin/python cas_boh.py opening.mp4 output.mp4 --sy=0.5 --sx=0.5 --audio-vib
+    This above code gonna take opening.mp4 and apply content aware scale reducing the size to 50% vertical and horizontal with audio vibrato and output output.mp4 with these effects applied.
+--------------------------------------------------------------------------------------------------
+    CHANGELOG:
 
 CAS_boh 2.0 released! The Sound Update 🎧
 - Sound is now included on the output file as a default via AAC codec on FFMPEG, passthrough is optional but it disables the next big inclusion. --no-audio for no sound, but, why though? --audio-codec (aac,copy) defaults to aac
